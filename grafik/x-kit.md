@@ -3,7 +3,7 @@
 ## Namn, handle och domän
 - **UNLINKED ($UNLINKED)** – "Trackers only see strangers." (nuvarande)
 - Alternativ: BURNER ($BURNER) – "A new wallet every buy." · STRANGER ($STRANGER) – "Every buy, a stranger." · FRESH ($FRESH) – "Fresh wallet. Every buy."
-- **Handle:** @unlinkedtrade (samma ord som domänen) · @useunlinked · @unlinkedwrld · @unlinkedhq
+- **Handle:** @UnlinkedTrading (valt)
 - **Domän:** unlinked.trade (ledig 29 nov) · tradeunlinked.com (ledig) · unlinkedwrld.com (ledig). unlinked.fun, .xyz, .app och useunlinked.com är tagna.
 - **Visningsnamn:** UNLINKED
 - **Plats:** Solana · **Webbplats:** unlinked.trade (fylls i när launch-inlägget postas)
