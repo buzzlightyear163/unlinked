@@ -710,8 +710,8 @@ async function runTrail(addr){
     for (let k=0;k<list.length;k+=10){
       const chunk = list.slice(k,k+10);
       let res;
-      try{ res = await rpcBatch(chunk.map(s=>["getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0,commitment:"confirmed"}]])); }
-      catch(e){ res = []; for (const s of chunk){ try{ res.push(await rpc("getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0}])); }catch(_){ res.push(null); } } }
+      try{ res = await rpcBatch(chunk.map(s=>["getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:1,commitment:"confirmed"}]])); }
+      catch(e){ res = []; for (const s of chunk){ try{ res.push(await rpc("getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:1}])); }catch(_){ res.push(null); } } }
       res.forEach((t,j)=>{ if(t) txs.push({t, s:chunk[j]}); });
       setStat(`Reading transactions… ${Math.min(k+10,list.length)}/${list.length}`, true);
     }
