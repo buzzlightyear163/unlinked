@@ -27,7 +27,7 @@ Kryptot (`vendor/ulc.js`) är byggt från @scure/bip39, @noble/hashes, @noble/cu
 - `CONFIG.ca`: CA:n. Köpknapparna går då till Raydium LaunchLab (eller pump.fun om CA:n slutar på `pump`), Chart till DexScreener.
 - `CONFIG.x`, `CONFIG.site`: X-konto och domän (används i delningslänkar och på kortet).
 - `CONFIG.fees`: avgiftsfördelningen (just nu 50 % buyback, 30 % bygga vidare, 20 % treasury).
-- `og:image`-taggarna i `<head>` pekar på `https://unlinked.trade/og.png`. Byt om domänen blir en annan.
+- `og:image`-taggarna i `<head>` och `CONFIG.site` pekar på `https://unlinked-zeta.vercel.app`. Byt till den riktiga domänen när den är kopplad.
 - `labels.json`: lägg till kända adresser (börser, avgiftsplånböcker) som trail check ska namnge i stället för att räkna som länk.
 
 ## Filer
