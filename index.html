@@ -760,7 +760,7 @@ function analyse(addr, txs, total, capped){
 }
 
 const VTXT = {linked:["Linked.","Trackers can tie this wallet to other wallets through direct SOL transfers."],
-              loose:["Loose ends.","A few links, mostly light or through exchanges. Worth cleaning up."],
+              loose:["Loose ends.","A few links a tracker can follow. Worth cleaning up before your next buy."],
               clean:["Unlinked.","No direct SOL transfers to other wallets in what we checked. A stranger."]};
 
 function render(r){
@@ -769,7 +769,7 @@ function render(r){
   const ff = r.firstIn ? (r.firstIn.name ? esc(r.firstIn.name) : `<span class="mono">${short(r.firstIn.from)}</span>`) : "Not found";
   $("#verdict").innerHTML = `<p class="label ${r.verdict==="clean"?"grey":""}" style="margin:0"><i></i>Trail check · <span class="mono">${short(r.addr)}</span></p>
     <p class="v ${r.verdict}">${vw}</p><p class="note" style="margin:0">${vd}</p>
-    <div class="meter"><i style="width:${Math.max(3,r.score)}%"></i></div>
+    <div class="meter"><i style="width:${Math.max(3,r.score)}%;background:${r.verdict==="clean"?"var(--ok)":r.verdict==="loose"?"var(--warn)":"var(--key)"}"></i></div>
     <p class="note" style="margin:0">Linked score <b>${r.score}</b> / 100</p>
     <div class="kv">
       <div><span>Linked wallets</span><b>${r.wallets.length}</b></div>
@@ -803,7 +803,7 @@ $("#ttable").addEventListener("click", e => { const b=e.target.closest("[data-fo
 function layout(r, W, H){
   const cx=W/2, cy=H/2, R=Math.min(W,H)*0.36;
   const nodes = r.arr.slice(0, W<520?8:12);
-  return {cx,cy,R,nodes:nodes.map((p,i)=>{ const a = -Math.PI/2 + i*(2*Math.PI/Math.max(nodes.length,1)); return {...p, x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R*0.86}; })};
+  return {cx,cy,R,nodes:nodes.map((p,i)=>{ const a = -Math.PI/3 + i*(2*Math.PI/Math.max(nodes.length,1)); return {...p, x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R*0.86}; })};
 }
 function graph(r){
   const s = $("#gsvg"), box = $("#graph");
@@ -812,6 +812,12 @@ function graph(r){
     const {cx,cy,nodes} = layout(r,W,H);
     const max = Math.max(1,...nodes.map(p=>p.in+p.out));
     let h = "";
+    const fr = Math.min(W,H)*0.17, fn = Math.min(r.ignoredFees, 64);
+    if (fn){
+      h += `<circle cx="${cx}" cy="${cy}" r="${fr.toFixed(1)}" fill="none" stroke="#34343a" stroke-dasharray="2 5"/>`;
+      for (let k=0;k<fn;k++){ const a = k*2*Math.PI/fn; h += `<circle cx="${(cx+Math.cos(a)*fr).toFixed(1)}" cy="${(cy+Math.sin(a)*fr).toFixed(1)}" r="1.8" fill="#6b6a65"/>`; }
+      h += `<text x="${cx}" y="${(cy+fr+20).toFixed(1)}" font-size="11.5" fill="#6b6a65" text-anchor="middle">${r.ignoredFees} fee and tip transfers, not counted</text>`;
+    }
     for (const p of nodes){
       const w = 1 + 3*Math.sqrt((p.in+p.out)/max), c = p.kind==="wallet" ? "#ff6b4a" : "#f2c46b";
       h += `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${c}" stroke-opacity=".75" stroke-width="${w.toFixed(2)}" ${p.kind==="wallet"?"":'stroke-dasharray="4 5"'}/>`;
@@ -824,8 +830,8 @@ function graph(r){
     }
     const cc = r.verdict==="clean" ? "#9fd9b3" : r.verdict==="loose" ? "#f2c46b" : "#ff6b4a";
     h += `<circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="${cc}" stroke-opacity=".25"/><circle cx="${cx}" cy="${cy}" r="12" fill="${cc}"/>
-      <text x="${cx}" y="${cy+50}" font-size="13" fill="#a8a69f" text-anchor="middle" font-family="Fragment Mono,monospace">${short(r.addr)}</text>`;
-    if (!nodes.length) h += `<text x="${cx}" y="${cy-48}" font-size="14" fill="#a8a69f" text-anchor="middle">No links found</text>`;
+      <text x="${cx}" y="${cy-42}" font-size="13" fill="#a8a69f" text-anchor="middle" font-family="Fragment Mono,monospace">${short(r.addr)}</text>`;
+    if (!nodes.length) h += `<text x="${cx}" y="${cy-64}" font-size="14" fill="#f2f0eb" text-anchor="middle">No wallet links found</text>`;
     s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.innerHTML = h;
   };
   draw(); if (!graph.ro){ graph.ro = new ResizeObserver(()=>{ if(lastResult) graph.redraw(); }); graph.ro.observe(box); }
