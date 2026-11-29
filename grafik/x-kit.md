@@ -22,31 +22,29 @@ A fresh Solana wallet for every buy. Only your key can find them.
 · Trail check: see what links to you
 ```
 
-## Launch-inlägg (fäst) · ~1 040 tecken · bifoga grafik/launch.png
-Vecket hamnar efter "…the copy-bots are in behind you."
+## Launch-inlägg (fäst) · ~1 050 tecken · bifoga launch-video.mp4 (eller launch.png)
+Öppnar inte med "$UNLINKED is live." Vecket hamnar direkt efter länken. Byt länken till unlinked.trade om domänen kopplas.
 ```text
-$UNLINKED is live.
+Copy-bots don't follow traders. They follow wallets.
 
-Every buy from a fresh wallet that only your key can find. Axiom, copy-bots and wallet trackers see a stranger with no history. Never your main wallet.
+So stop handing them yours.
 
-unlinked.trade
+UNLINKED is live. Every buy goes out from a fresh wallet only your key can find. Axiom, copy-bots and wallet trackers only ever see a stranger. Never your main wallet.
 
-You know how it goes. You ape, and seconds later the copy-bots are in behind you. Your main wallet sits on a hundred trackers, and every entry you make is someone else's signal.
+https://unlinked-zeta.vercel.app
 
-So stop buying from it.
+How it works:
+→ One key, 12 words, made in your browser. Nothing leaves it. No sign-up, no wallet connect.
+→ Wallet #1, #2, #3 and on come from that key. Take the next one for every buy.
+→ The same wallets open in Phantom, or paste one wallet's key into Axiom and trade like you always do.
 
-Live right now:
-→ Vault: one key, 12 words, made in your browser and never sent anywhere. Wallet #1, #2, #3 and on come from it.
-→ Works where you trade: the same wallets open in Phantom, or paste one wallet's key into Axiom.
-→ Trail check: paste any wallet and see every wallet it's tied to by SOL transfers, with a linked score and who funded it first.
+The trail check is live too. Paste any wallet and see every wallet it's tied to by SOL transfers, with a linked score and who funded it first. Run it on your main wallet. Most traders never have.
 
-Coming next:
-→ Private top-ups through Helius Privacy Rings and NEAR Intents
-→ Auto-sweep to a fresh wallet after every sell
+Next:
+→ Private top-ups through Helius Privacy Rings and NEAR Intents, so fresh wallets are never funded in the open
+→ Auto-sweep to a new wallet after every sell
 
-Private payments got their tools this month. Trading is next.
-
-Run a trail check on your main wallet first. Then decide.
+Fresh addresses already protect private payments. $UNLINKED brings them to trading.
 
 Trackers only see strangers.
 ```
@@ -55,7 +53,7 @@ Svar 1 direkt under (CA)
 ```text
 CA: 9S1zCGf8QpUbBN5bi2XtmSenXGsoQtD7QFqP3SsQMjXg
 
-This is the only CA. Vault and trail check are free on unlinked.trade.
+This is the only CA. The vault and the trail check are free on the site.
 ```
 
 ## Efter launch
