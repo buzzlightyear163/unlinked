@@ -2,7 +2,7 @@
 Kategori: Kryptering och integritet (verktyg)
 Tagline: Trackers only see strangers.
 Plattform: Raydium LaunchLab
-CA: (fylls i vid launch)   Domän: unlinked.trade (förslag)   X: @UnlinkedTrading
+CA: 9S1zCGf8QpUbBN5bi2XtmSenXGsoQtD7QFqP3SsQMjXg   Domän: unlinked.trade (förslag)   X: @UnlinkedTrading
 ```
 
 # UNLINKED ($UNLINKED)

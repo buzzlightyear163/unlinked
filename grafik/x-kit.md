@@ -53,7 +53,7 @@ Trackers only see strangers.
 
 Svar 1 direkt under (CA)
 ```text
-CA: [CA]
+CA: 9S1zCGf8QpUbBN5bi2XtmSenXGsoQtD7QFqP3SsQMjXg
 
 This is the only CA. Vault and trail check are free on unlinked.trade.
 ```
@@ -63,7 +63,7 @@ This is the only CA. Vault and trail check are free on unlinked.trade.
 ```text
 One key in your browser. A fresh wallet for every buy. Trackers and copy-bots only ever see a stranger.
 
-CA: [CA]
+CA: 9S1zCGf8QpUbBN5bi2XtmSenXGsoQtD7QFqP3SsQMjXg
 
 unlinked.trade
 ```
