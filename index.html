@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNLINKED · Trackers only see strangers.</title>
+<meta name="description" content="Trade from a fresh wallet on every buy. Only your key can find them. Wallet trackers only see strangers.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UNLINKED · Trackers only see strangers.">
+<meta property="og:description" content="Every buy from a fresh wallet only your key can find. Axiom, copy-bots and wallet trackers never see your main wallet.">
+<meta property="og:image" content="https://unlinked.trade/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UNLINKED · Trackers only see strangers.">
+<meta name="twitter:description" content="Every buy from a fresh wallet only your key can find.">
+<meta name="twitter:image" content="https://unlinked.trade/og.png">
+<link rel="icon" type="image/png" href="/fav.png">
+<link rel="preload" href="/fonts/funnel-display-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/funnel-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+/*
+VOICE: quiet, clinical, sure of itself. A real privacy product, not a memecoin page.
+IDEA: the tracker's view vs. your key's view. Outside the lens: strangers. Inside it: your wallets, linked.
+PICTURE: a live field of fresh wallets around one main wallet; a lens (your key) shows the links only you can see.
+COLOUR and TYPE: near-black, bone white, one coral for "yours". Funnel Display + Funnel Sans, Fragment Mono for addresses.
+LAYOUT: the field fills the first screen; working tools (vault, trail check) below as large calm panels.
+*/
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0c;--bg-2:#111113;--bg-3:#17171a;--line:#232327;--line-2:#34343a;
+  --ink:#f2f0eb;--ink-2:#a8a69f;--ink-3:#6b6a65;
+  --key:#ff6b4a;--key-2:#ffa48f;--key-3:#ffd2c6;--key-ink:#1a0c08;
+  --ok:#9fd9b3;--warn:#f2c46b;
+  --disp:"Funnel Display","Funnel Sans",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Funnel Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"Fragment Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+::selection{background:var(--key);color:var(--key-ink)}
+
+/* nav */
+.nav{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:28px;padding:22px max(4vw,18px)}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--disp);letter-spacing:.02em}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-left:18px;font-size:14.5px;color:var(--ink-2)}
+.links a:hover{color:var(--ink)}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.live{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(11,11,12,.6);backdrop-filter:blur(6px)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--key);animation:ping 2.4s infinite}
+.live.off i{background:var(--ink-3);animation:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,107,74,.55)}70%{box-shadow:0 0 0 9px rgba(255,107,74,0)}100%{box-shadow:0 0 0 0 rgba(255,107,74,0)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:12px;font:500 15px/1 var(--sans);border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;white-space:nowrap}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--key-2);outline-offset:3px}
+.btn.key{background:var(--key);color:var(--key-ink)}
+.btn.key:hover{background:#ff7f62;transform:translateY(-1px)}
+.btn.ghost{border-color:var(--line-2);background:rgba(18,18,20,.7)}
+.btn.ghost:hover{border-color:var(--ink-3)}
+.btn.sm{min-height:38px;padding:0 15px;font-size:14px;border-radius:10px}
+.btn.xs{min-height:32px;padding:0 11px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.danger{border-color:#5a2a22;color:#ffb3a3;background:transparent}
+
+/* hero */
+.hero{position:relative;min-height:max(680px,100svh);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.field{position:absolute;inset:0;z-index:-2;width:100%;height:100%;display:block;cursor:none}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,var(--bg) 0%,rgba(11,11,12,.92) 26%,rgba(11,11,12,.35) 50%,rgba(11,11,12,0) 62%),
+             linear-gradient(0deg,var(--bg) 0%,rgba(11,11,12,0) 22%)}
+.copy{position:relative;margin-top:auto;padding:150px max(4vw,18px) 0;max-width:680px;pointer-events:none}
+.copy>*{pointer-events:auto}
+.kicker{display:inline-flex;align-items:center;gap:10px;color:var(--ink-2);font-size:15px;margin:0 0 22px}
+.kicker b{font-weight:500;color:var(--ink)}
+.kicker span{width:22px;height:1px;background:var(--ink-3)}
+h1{font:500 clamp(46px,6.6vw,92px)/.98 var(--disp);letter-spacing:-.035em;margin:0 0 26px;text-wrap:balance}
+.lede{font-size:clamp(16px,1.35vw,18.5px);color:var(--ink-2);max-width:520px;margin:0 0 34px;text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;margin:clamp(48px,8vh,96px) max(4vw,18px) 26px;border-top:1px solid var(--line);position:relative}
+.fact{padding:18px 22px 4px 0}
+.fact+.fact{padding-left:22px;border-left:1px solid var(--line)}
+.fact b{display:block;font:500 15px/1.3 var(--sans);color:var(--ink);margin-bottom:4px}
+.fact span{font-size:13.5px;color:var(--ink-3);line-height:1.4}
+.legend{align-self:end;justify-self:end;display:flex;gap:16px;align-items:center;padding:18px 0 4px 22px;font-size:13px;color:var(--ink-3);white-space:nowrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.legend .s{border:1px solid var(--ink-3)}
+.legend .k{background:var(--key)}
+.hint{position:absolute;z-index:3;right:max(4vw,18px);top:96px;font-size:13px;color:var(--ink-3);text-align:right;pointer-events:none;line-height:1.5}
+.hint b{color:var(--ink-2);font-weight:500}
+
+/* sections */
+.band{padding:clamp(72px,10vw,128px) max(4vw,18px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.label{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--key-2);margin:0 0 16px}
+.label i{width:7px;height:7px;border-radius:50%;background:var(--key)}
+.label.grey{color:var(--ink-3)}.label.grey i{background:var(--ink-3)}
+h2{font:500 clamp(34px,4.2vw,56px)/1.02 var(--disp);letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+h3{font:500 21px/1.2 var(--disp);letter-spacing:-.01em;margin:0 0 8px}
+.sub{color:var(--ink-2);font-size:17px;max-width:600px;margin:0;text-wrap:pretty}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.panel{background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,2.4vw,32px)}
+.note{font-size:14px;color:var(--ink-3);line-height:1.5}
+.note b{color:var(--ink-2);font-weight:500}
+.points{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px}
+.points li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;color:var(--ink-2);font-size:15.5px}
+.points li::before{content:"";width:9px;height:9px;margin-top:8px;border-radius:50%;border:1.5px solid var(--key)}
+.points b{color:var(--ink);font-weight:500}
+
+/* vault */
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+.vhead h3{margin:0}
+.vmeta{font-size:13.5px;color:var(--ink-3)}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0;position:relative}
+.words div{display:flex;gap:10px;align-items:baseline;background:var(--bg-3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.2 var(--mono)}
+.words div span{color:var(--ink-3);font-size:12px;width:16px}
+.words.hid div b{filter:blur(6px);user-select:none}
+.words b{font-weight:400}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink-2);margin:10px 0 18px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--key);margin-top:2px;flex:none}
+textarea{width:100%;min-height:96px;background:var(--bg-3);border:1px solid var(--line-2);border-radius:12px;padding:14px;font:15px/1.5 var(--mono);resize:vertical}
+input[type=text]{width:100%;height:52px;background:var(--bg-3);border:1px solid var(--line-2);border-radius:12px;padding:0 16px;font:16px var(--mono)}
+.err{color:#ffb3a3;font-size:14px;margin:10px 0 0;min-height:1em}
+.wl{display:grid;gap:8px}
+.w{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg-3)}
+.w.next{border-color:rgba(255,107,74,.55);background:linear-gradient(90deg,rgba(255,107,74,.08),rgba(255,107,74,0) 60%),var(--bg-3)}
+.w .n{font:500 22px/1 var(--disp);color:var(--ink-2)}
+.w.next .n{color:var(--key)}
+.w .a{font:14px/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.w .s{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--ink-3);margin-top:4px}
+.w .s .tag{color:var(--key-2)}
+.w .s .ok{color:var(--ok)}
+.w .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pk{grid-column:1/-1;background:#1a1110;border:1px solid #4a2620;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--key-3)}
+.pk code{display:block;font:13px/1.45 var(--mono);color:var(--ink);overflow-wrap:anywhere;margin:6px 0 10px}
+.vfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+.vfoot .l,.vfoot .r{display:flex;flex-wrap:wrap;gap:8px}
+
+/* trail */
+.tform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:34px 0 10px}
+.tform .btn{height:52px}
+.tstat{font-size:14px;color:var(--ink-3);min-height:22px;margin:6px 0 0}
+.tstat.busy::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--key);border-right-color:transparent;margin-right:9px;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tres{display:none;margin-top:28px}
+.tgets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-top:1px solid var(--line)}
+.tgets div{padding:20px 22px 0 0}
+.tgets div+div{padding-left:22px;border-left:1px solid var(--line)}
+.tgets b{display:block;font:500 16px/1.3 var(--sans);margin-bottom:4px}
+.tgets span{font-size:14px;color:var(--ink-3)}
+.tgets.off{display:none}
+.tres.on{display:block}
+.tgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
+.graph{position:relative;min-height:420px;padding:0;overflow:hidden}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.graph svg text{font-family:var(--sans)}
+.verdict .v{font:500 clamp(40px,4.4vw,60px)/1 var(--disp);letter-spacing:-.03em;margin:6px 0 4px}
+.verdict .v.linked{color:var(--key)}.verdict .v.loose{color:var(--warn)}.verdict .v.clean{color:var(--ok)}
+.meter{height:8px;border-radius:9px;background:var(--bg-3);overflow:hidden;margin:16px 0 6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--key);transition:width .6s}
+.kv{display:grid;gap:0;margin-top:18px;border-top:1px solid var(--line)}
+.kv div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv span{color:var(--ink-3)}
+.kv b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--ink-3);padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:13px}
+th.num{text-align:right}
+td .addr{font:13.5px var(--mono)}
+.kind{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+.kind i{width:8px;height:8px;border-radius:50%}
+.kind.wallet i{background:var(--key)}.kind.exchange i{background:var(--warn)}.kind.fee i,.kind.tip i{border:1px solid var(--ink-3)}
+.linkbtn{background:none;border:0;padding:0;color:var(--key-2);cursor:pointer;font-size:13px}
+.linkbtn:hover{text-decoration:underline}
+.scroll{overflow-x:auto}
+.tlist{margin-top:20px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--line)}
+.step{padding:28px 28px 8px 0}
+.step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.step .ic{height:84px;margin-bottom:22px}
+.step p{color:var(--ink-2);margin:0;font-size:15.5px}
+.truth{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.truth .panel p{color:var(--ink-2);margin:0;font-size:15.5px}
+
+/* coming */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px}
+.card{position:relative;background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:26px}
+.card p{color:var(--ink-2);margin:0;font-size:15px}
+.soon{position:absolute;top:22px;right:22px;font-size:12.5px;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:99px;padding:4px 10px}
+.card .ic{height:56px;margin-bottom:18px}
+
+/* token */
+.tok{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:20px;margin-top:44px}
+.ticker{font:500 clamp(48px,7vw,96px)/.95 var(--disp);letter-spacing:-.04em;margin:0}
+.ca{display:flex;align-items:center;gap:10px;margin:22px 0 18px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-3);font:14px var(--mono);overflow-wrap:anywhere}
+.ca span{flex:1}
+.flow{display:grid;gap:12px;margin-top:8px}
+.flow .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px;color:var(--ink-2)}
+.flow .bar{grid-column:1/-1;height:10px;border-radius:9px;background:var(--bg-3);border:1px solid var(--line);overflow:hidden}
+.flow .bar i{display:block;height:100%;background:var(--key)}
+.flow .row b{color:var(--ink);font-weight:500}
+
+/* faq */
+.faq{margin-top:40px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font:500 18px/1.3 var(--disp);position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:18px;font:300 26px/1 var(--sans);color:var(--ink-3);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 22px;color:var(--ink-2);max-width:760px}
+
+footer{padding:48px max(4vw,18px) 56px;border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:22px}
+footer a:hover{color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:1060px){
+  .links{display:none}
+  .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fact:nth-child(3){padding-left:0;border-left:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line)}
+  .legend{grid-column:1/-1;justify-self:start;padding-left:0}
+  .split,.tgrid,.tok,.truth{grid-template-columns:minmax(0,1fr)}
+  .cgrid{grid-template-columns:minmax(0,1fr)}
+  .tgets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tgets div:nth-child(3){padding-left:0;border-left:0}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .step,.step+.step{padding:24px 0 8px;border-left:0}
+  .step+.step{border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .nav{gap:12px}
+  .live span{display:none}.live{padding:8px}
+  .hero::before{background:linear-gradient(180deg,rgba(11,11,12,.15) 0%,rgba(11,11,12,.55) 38%,var(--bg) 62%)}
+  .copy{padding-top:52vh}
+  .hint{display:none}
+  .foot{grid-template-columns:minmax(0,1fr)}
+  .fact,.fact+.fact{padding:14px 0 4px;border-left:0}
+  .fact+.fact{border-top:1px solid var(--line)}
+  .cta .btn{flex:1 1 auto}
+  .words{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w{grid-template-columns:40px minmax(0,1fr)}
+  .w .act{grid-column:1/-1;justify-content:flex-start}
+  .tform{grid-template-columns:minmax(0,1fr)}
+  .tgets{grid-template-columns:minmax(0,1fr)}
+  .tgets div,.tgets div+div{padding:14px 0 0;border-left:0}
+  .graph{min-height:340px}
+  .hide-s{display:none}
+}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <nav class="nav">
+    <a class="brand" href="#top" aria-label="UNLINKED home">
+      <svg viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <circle cx="7" cy="13" r="4.2" stroke="#f2f0eb" stroke-width="1.6"/>
+        <circle cx="20.5" cy="13" r="2.6" fill="#ff6b4a"/>
+        <path d="M11.4 13h1.8M15.4 13h1.6" stroke="#f2f0eb" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      UNLINKED
+    </a>
+    <div class="links">
+      <a href="#vault">Vault</a>
+      <a href="#trail">Trail check</a>
+      <a href="#how">How it works</a>
+      <a href="#token">$UNLINKED</a>
+    </div>
+    <div class="right">
+      <div class="live" id="lamp" title="Checking the Solana connection…"><i></i><span id="lampTxt">Live</span></div>
+      <a class="btn key sm" id="buyTop" href="#token">Buy $UNLINKED</a>
+    </div>
+  </nav>
+
+  <canvas class="field" id="field" aria-label="Fresh wallets around a main wallet. Inside the lens you see the links only your key knows."></canvas>
+  <p class="hint"><b>Move the lens.</b><br>Outside it: what trackers see.<br>Inside it: what your key sees.</p>
+
+  <div class="copy">
+    <p class="kicker"><b>Private trading wallets</b><span></span>Solana</p>
+    <h1>Trackers only see strangers.</h1>
+    <p class="lede">Every buy goes out from a <b>fresh wallet that only your key can find</b>. Axiom, copy-trade bots and wallet trackers see an unknown address with no history. Never your main wallet.</p>
+    <div class="cta">
+      <a class="btn key" href="#vault">Open your vault</a>
+      <a class="btn ghost" href="#trail">Check your trail</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fact"><b>Key made in this browser</b><span>Created and kept on your device</span></div>
+    <div class="fact"><b>Never sent anywhere</b><span>No server ever sees it</span></div>
+    <div class="fact"><b>Nothing to install</b><span>No program, no sign-up</span></div>
+    <div class="fact"><b>A new wallet per buy</b><span>#1, #2, #3 … same key finds all</span></div>
+    <div class="legend"><span><i class="s"></i>Stranger</span><span><i class="k"></i>Yours</span></div>
+  </div>
+</section>
+
+<!-- ============ VAULT ============ -->
+<section class="band" id="vault">
+  <div class="wrap split">
+    <div>
+      <p class="label"><i></i>Vault · live</p>
+      <h2>One key. A new wallet for every buy.</h2>
+      <p class="sub">Your key is 12 words, made right here in your browser. From it come wallet #1, #2, #3 and on. Each one is a stranger to everyone but you.</p>
+      <ul class="points">
+        <li><span><b>Never leaves this browser.</b> No server, no account, no wallet connect. Nothing is sent anywhere.</span></li>
+        <li><span><b>Works in Phantom too.</b> Import the 12 words and Phantom finds the same wallets: Account 1 is #1, Account 2 is #2.</span></li>
+        <li><span><b>Trade from any terminal.</b> Copy a wallet's private key into Axiom or your bot and buy from there.</span></li>
+        <li><span><b>Fund it the clean way.</b> Send SOL from an exchange withdrawal, not from your main wallet. A transfer from your main wallet links the two.</span></li>
+      </ul>
+    </div>
+    <div class="panel" id="vaultApp" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ TRAIL CHECK ============ -->
+<section class="band" id="trail">
+  <div class="wrap">
+    <p class="label"><i></i>Trail check · live</p>
+    <h2>See what a tracker can link to you.</h2>
+    <p class="sub">Paste any Solana wallet. We read its transactions from public Solana data and show every wallet it has sent SOL to or received SOL from. That is how trackers tie wallets together.</p>
+    <form class="tform" id="tform" autocomplete="off">
+      <input type="text" id="taddr" placeholder="Paste a wallet address" spellcheck="false" aria-label="Wallet address">
+      <button class="btn key" type="submit" id="tgo">Check trail</button>
+    </form>
+    <p class="tstat" id="tstat">Only the public address. Never a private key, never a wallet connect.</p>
+    <div class="tgets" id="tgets">
+      <div><b>A linked score</b><span>0 to 100. How easily a tracker ties this wallet to others.</span></div>
+      <div><b>Who funded it first</b><span>The first wallet or exchange that sent it SOL.</span></div>
+      <div><b>Every link, one click deep</b><span>Follow any linked wallet and check its trail too.</span></div>
+      <div><b>A card to post</b><span>Download your result as an image for X.</span></div>
+    </div>
+    <div class="tres" id="tres">
+      <div class="tgrid">
+        <div class="panel graph" id="graph"><svg id="gsvg" role="img" aria-label="Wallets linked by SOL transfers"></svg></div>
+        <div class="panel verdict" id="verdict"></div>
+      </div>
+      <div class="panel tlist">
+        <div class="vhead"><h3>Linked by SOL transfers</h3><span class="vmeta" id="tcount"></span></div>
+        <div class="scroll"><table id="ttable"></table></div>
+        <p class="note" id="tnote" style="margin:16px 0 0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="band" id="how">
+  <div class="wrap">
+    <p class="label grey"><i></i>How it works</p>
+    <h2>Three steps. No program to install.</h2>
+    <div class="steps">
+      <div class="step">
+        <svg class="ic" viewBox="0 0 160 84" fill="none" aria-hidden="true"><rect x="1" y="14" width="158" height="56" rx="12" stroke="#34343a"/><g font-family="Fragment Mono,monospace" font-size="11" fill="#a8a69f"><text x="16" y="38">ocean</text><text x="64" y="38">ripple</text><text x="114" y="38">tide</text><text x="16" y="58">amber</text><text x="64" y="58">lantern</text><text x="114" y="58">…</text></g><circle cx="150" cy="14" r="6" fill="#ff6b4a"/></svg>
+        <h3>Make your key</h3>
+        <p>Twelve words, made in this browser. Write them down once. They are the only way back to your wallets.</p>
+      </div>
+      <div class="step">
+        <svg class="ic" viewBox="0 0 160 84" fill="none" aria-hidden="true"><circle cx="24" cy="42" r="10" fill="#ff6b4a"/><g stroke="#ff6b4a" stroke-dasharray="3 4"><path d="M34 42H126"/><path d="M32 36L126 14"/><path d="M32 48L126 70"/></g><g fill="#0b0b0c" stroke="#a8a69f"><circle cx="134" cy="14" r="6"/><circle cx="134" cy="42" r="6"/><circle cx="134" cy="70" r="6"/></g></svg>
+        <h3>Buy from a fresh wallet</h3>
+        <p>Pick the next unused wallet, fund it from an exchange and trade from it in Axiom, your bot or Phantom. Next buy, next wallet.</p>
+      </div>
+      <div class="step">
+        <svg class="ic" viewBox="0 0 160 84" fill="none" aria-hidden="true"><circle cx="30" cy="42" r="9" stroke="#f2f0eb" stroke-width="1.5"/><path d="M42 42h22M84 42h22" stroke="#6b6a65" stroke-dasharray="3 4"/><path d="M68 34l8 16M76 34l-8 16" stroke="#ff6b4a" stroke-width="1.5"/><circle cx="122" cy="42" r="6" fill="#a8a69f"/><text x="134" y="46" font-family="Funnel Sans,sans-serif" font-size="11" fill="#6b6a65">?</text></svg>
+        <h3>Check the trail</h3>
+        <p>Run a trail check before you trade. If a wallet links back to you, retire it and take the next one.</p>
+      </div>
+    </div>
+    <div class="truth">
+      <div class="panel">
+        <p class="label"><i></i>What it hides today</p>
+        <p>Your main wallet never signs a buy, so wallet trackers, copy-trade bots and Axiom's wallet tracking see a new address with no history on every entry. Nobody can copy or front-run you off your main wallet.</p>
+      </div>
+      <div class="panel">
+        <p class="label grey"><i></i>What still links you</p>
+        <p>Money has to come from somewhere. If you send SOL straight from your main wallet to wallet #3, anyone can link the two. Fund from an exchange withdrawal, and let the trail check show you if a link slipped through. Private top-ups are next.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMING ============ -->
+<section class="band" id="coming">
+  <div class="wrap">
+    <p class="label grey"><i></i>Coming</p>
+    <h2>Next: wallets that are never funded in the open.</h2>
+    <p class="sub">These are not live yet. They are what the vault grows into.</p>
+    <div class="cgrid">
+      <div class="card"><span class="soon">Coming</span>
+        <svg class="ic" viewBox="0 0 120 56" fill="none" aria-hidden="true"><circle cx="60" cy="28" r="22" stroke="#34343a" stroke-dasharray="2 4"/><circle cx="60" cy="28" r="12" stroke="#6b6a65"/><circle cx="14" cy="28" r="5" fill="#f2f0eb"/><circle cx="106" cy="28" r="5" fill="#ff6b4a"/><path d="M20 28h18M82 28h18" stroke="#6b6a65"/></svg>
+        <h3>Private top-ups</h3>
+        <p>Fill any fresh wallet through Helius Privacy Rings or NEAR Intents. No transfer on chain ties it to your main wallet.</p>
+      </div>
+      <div class="card"><span class="soon">Coming</span>
+        <svg class="ic" viewBox="0 0 120 56" fill="none" aria-hidden="true"><circle cx="18" cy="28" r="7" fill="#a8a69f"/><path d="M28 28c20 0 20-16 40-16h16" stroke="#ff6b4a" stroke-dasharray="3 4"/><circle cx="94" cy="12" r="7" fill="#ff6b4a"/><path d="M28 28c20 0 20 16 40 16h16" stroke="#34343a"/><circle cx="94" cy="44" r="7" stroke="#34343a"/></svg>
+        <h3>Auto-sweep after sell</h3>
+        <p>When you sell, the SOL moves on to the next fresh wallet on its own. The used wallet goes cold and stays a stranger.</p>
+      </div>
+      <div class="card"><span class="soon">Coming</span>
+        <svg class="ic" viewBox="0 0 120 56" fill="none" aria-hidden="true"><rect x="6" y="12" width="64" height="32" rx="8" stroke="#34343a"/><text x="18" y="33" font-family="Funnel Sans,sans-serif" font-size="12" fill="#a8a69f">Buy</text><path d="M74 28h18" stroke="#6b6a65"/><circle cx="104" cy="28" r="8" fill="#ff6b4a"/></svg>
+        <h3>One-click fresh buy</h3>
+        <p>Paste a CA, press buy, and it goes out from the next unused wallet. No copying keys between apps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOKEN ============ -->
+<section class="band" id="token">
+  <div class="wrap">
+    <p class="label"><i></i>Token</p>
+    <h2>The tools are free. The token is the bet.</h2>
+    <div class="tok">
+      <div class="panel">
+        <p class="ticker">$UNLINKED</p>
+        <p class="note" style="margin-top:10px">On Raydium LaunchLab · Solana</p>
+        <div class="ca"><span id="caTxt">CA posted here and on X at launch</span><button class="btn ghost xs" id="caCopy" type="button" disabled>Copy</button></div>
+        <div class="cta">
+          <a class="btn key" id="buyBtn" href="#token">Buy on Raydium</a>
+          <a class="btn ghost" id="dexBtn" href="#token">Chart</a>
+          <a class="btn ghost" id="xBtn" href="https://x.com/unlinkedtrade" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Where the fees go</h3>
+        <p class="note" style="margin:0 0 20px">The vault and the trail check cost nothing to use. Trading fees from the $UNLINKED pool fund the project.</p>
+        <div class="flow" id="fees"></div>
+        <p class="note" style="margin:20px 0 0">Buybacks are made from a public wallet and posted on X.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="band" id="faq">
+  <div class="wrap">
+    <p class="label grey"><i></i>Questions and risks</p>
+    <h2>Straight answers.</h2>
+    <div class="faq">
+      <details><summary>Is my key ever sent anywhere?</summary><p>No. The 12 words are made with your browser's own random generator and kept in this browser's storage. The page has no analytics, no third-party scripts and no outside fonts. The only network calls are reads of public Solana data: balances and transactions for public addresses.</p></details>
+      <details><summary>What if I clear my browser or lose my device?</summary><p>Then the key is gone from here. Your 12 words bring every wallet back, here or in Phantom. Write them down when you make the key. Nobody can recover them for you.</p></details>
+      <details><summary>Does this make me invisible?</summary><p>No. It stops your main wallet from showing up on every buy, which is what wallet trackers and copy-bots follow. Links still form if you send SOL between your own wallets. The trail check shows you when that happened.</p></details>
+      <details><summary>How do I actually trade from a fresh wallet?</summary><p>Two ways. Import the 12 words into Phantom and pick the account, or copy one wallet's private key into Axiom or your trading bot. Fund it from an exchange withdrawal, buy, and use the next wallet for the next buy.</p></details>
+      <details><summary>How does the trail check work?</summary><p>It reads the wallet's most recent and oldest transactions from a public Solana node and looks for plain SOL transfers to and from other wallets. Fees to terminals and Jito tips are left out. Known exchange wallets are named. It is an estimate from public data, not a guarantee.</p></details>
+      <details><summary>Anything else I should know?</summary><p>Use the vault on your own device. Anyone with access to this browser can open it. $UNLINKED is a memecoin. Nothing here is financial advice, and you can lose what you put in.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 26 26" fill="none" aria-hidden="true" width="22" height="22"><circle cx="7" cy="13" r="4.2" stroke="#f2f0eb" stroke-width="1.6"/><circle cx="20.5" cy="13" r="2.6" fill="#ff6b4a"/><path d="M11.4 13h1.8M15.4 13h1.6" stroke="#f2f0eb" stroke-width="1.6" stroke-linecap="round"/></svg>
+      UNLINKED
+    </a>
+    <nav><a href="#vault">Vault</a><a href="#trail">Trail check</a><a href="#how">How it works</a><a href="#token">$UNLINKED</a><a id="xFoot" href="https://x.com/unlinkedtrade" target="_blank" rel="noopener">X</a></nav>
+    <span>Trackers only see strangers.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="/vendor/ulc.js"></script>
+<script>
+{
+/* ============ CONFIG: fill in at launch ============ */
+const CONFIG = {
+  ca: "",                                   // $UNLINKED mint address (Raydium LaunchLab)
+  x: "https://x.com/unlinkedtrade",         // X account
+  site: "https://unlinked.trade",           // live domain
+  dexscreener: "",                          // optional; built from ca if empty
+  rpc: ["https://solana-rpc.publicnode.com", "/api/rpc"],
+  fees: [                                   // where trading fees go (any numbers, shown as %)
+    { label: "Buys back $UNLINKED", pct: 50 },
+    { label: "Builds private top-ups and auto-sweep", pct: 30 },
+    { label: "Treasury", pct: 20 }
+  ]
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short = a => a ? a.slice(0,4) + "…" + a.slice(-4) : "";
+const sol = l => (l/1e9);
+const fmtSol = v => v >= 1000 ? v.toLocaleString("en-US",{maximumFractionDigits:0}) : v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v > 0 ? v.toFixed(4) : "0";
+const ago = ts => { if(!ts) return "–"; const s = Date.now()/1000 - ts; if (s<3600) return Math.max(1,Math.round(s/60))+"m ago"; if (s<86400) return Math.round(s/3600)+"h ago"; if (s<86400*60) return Math.round(s/86400)+"d ago"; return new Date(ts*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); };
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),1800); }
+async function copy(t, msg){ try{ await navigator.clipboard.writeText(t); toast(msg||"Copied"); }catch(e){ toast("Copy failed, select and copy by hand"); } }
+
+/* ============ RPC (public Solana data only) ============ */
+let rpcIdx = 0;
+async function post(url, body){
+  const c = new AbortController(); const t = setTimeout(()=>c.abort(), 20000);
+  try{
+    const r = await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:c.signal});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function rpcCall(body){
+  let last;
+  for (let k=0;k<CONFIG.rpc.length;k++){
+    const i = (rpcIdx+k) % CONFIG.rpc.length;
+    try{ const j = await post(CONFIG.rpc[i], body); rpcIdx = i; return j; }catch(e){ last = e; }
+  }
+  throw last || new Error("RPC unreachable");
+}
+async function rpc(method, params){
+  const j = await rpcCall({jsonrpc:"2.0",id:1,method,params});
+  if (j.error) throw new Error(j.error.message||"RPC error");
+  return j.result;
+}
+async function rpcBatch(calls){
+  if(!calls.length) return [];
+  const body = calls.map((c,i)=>({jsonrpc:"2.0",id:i,method:c[0],params:c[1]}));
+  const j = await rpcCall(body);
+  if (!Array.isArray(j)) throw new Error("Batch not supported");
+  const out = new Array(calls.length).fill(null);
+  for (const r of j) out[r.id] = r.error ? null : r.result;
+  return out;
+}
+async function lamp(){
+  const el=$("#lamp");
+  try{ await rpc("getSlot",[]); el.classList.remove("off"); el.title="Live: vault and trail check read public Solana data"; $("#lampTxt").textContent="Live"; }
+  catch(e){ el.classList.add("off"); el.title="Solana data unreachable right now"; $("#lampTxt").textContent="Offline"; }
+}
+
+/* ============ TOKEN / CONFIG wiring ============ */
+(function wire(){
+  const ca = CONFIG.ca.trim();
+  const buy = ca ? (ca.endsWith("pump") ? "https://pump.fun/coin/"+ca : "https://raydium.io/launchpad/token/?mint="+ca) : "#token";
+  const dex = CONFIG.dexscreener || (ca ? "https://dexscreener.com/solana/"+ca : "#token");
+  for (const id of ["#buyBtn","#buyTop"]) { const a=$(id); a.href=buy; if(ca){a.target="_blank";a.rel="noopener";} }
+  const d=$("#dexBtn"); d.href=dex; if(ca){d.target="_blank";d.rel="noopener";}
+  $("#xBtn").href=CONFIG.x; $("#xFoot").href=CONFIG.x;
+  const fs = CONFIG.fees||[], sum = fs.reduce((a,f)=>a+f.pct,0)||1, col=["#ff6b4a","#a8a69f","#4a4a50"];
+  $("#fees").innerHTML = fs.map((f,i)=>`<div class="row"><span><b>${esc(f.label)}</b></span><span class="mono">${Math.round(f.pct/sum*100)}%</span><div class="bar"><i style="width:${f.pct/sum*100}%;background:${col[i%3]}"></i></div></div>`).join("");
+  if (ca){ $("#caTxt").textContent=ca; const b=$("#caCopy"); b.disabled=false; b.onclick=()=>copy(ca,"CA copied"); }
+})();
+
+/* ============ VAULT ============ */
+const KEY = "unlinked.vault.v1";
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ return null; } },
+  set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  clear(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+};
+let V = store.get();            // {m, n}
+let pending = null;             // new words waiting for "I wrote them down"
+let view = "list";              // list | words | import
+let showPk = -1;
+let armedRemove = false;
+const info = {};                // index -> {bal, txs}
+const derived = {};             // index -> {address, secret}
+function wallet(i){ if(!derived[i]) derived[i] = ULC.derive(V.m, i); return derived[i]; }
+
+function vaultIntro(){
+  return `<div class="vhead"><h3>Your vault</h3><span class="vmeta">No key in this browser yet</span></div>
+  <p class="note" style="margin:0 0 20px">Make a new key or bring the 12 words you already have. Either way it stays in this browser.</p>
+  <div class="cta"><button class="btn key" data-a="create" type="button">Create my key</button><button class="btn ghost" data-a="import" type="button">I have 12 words</button></div>
+  <div class="wl" style="margin-top:26px;opacity:.5" aria-hidden="true">
+    ${[1,2,3].map(n=>`<div class="w"><span class="n">#${n}</span><div><div class="a">· · · · · · · · · · · ·</div><div class="s"><span>Wallet #${n} appears here</span></div></div></div>`).join("")}
+  </div>`;
+}
+function wordsView(m, confirm){
+  const w = m.split(" ");
+  return `<div class="vhead"><h3>${confirm?"Your 12 words":"Your 12 words"}</h3><span class="vmeta">Made in this browser just now</span></div>
+  <p class="note" style="margin:0"><b>Write these down, in order, and keep them offline.</b> They open every wallet in this vault, here or in Phantom. Anyone who has them owns the wallets.</p>
+  <div class="words hid" id="wgrid">${w.map((x,i)=>`<div><span>${i+1}</span><b>${esc(x)}</b></div>`).join("")}</div>
+  <div class="cta" style="margin-bottom:6px"><button class="btn ghost sm" data-a="reveal" type="button">Show words</button><button class="btn ghost sm" data-a="copywords" type="button">Copy words</button></div>
+  ${confirm?`<label class="check"><input type="checkbox" id="wrote"> <span>I wrote down my 12 words. I know they can't be recovered if I lose them.</span></label>
+  <div class="cta"><button class="btn key" data-a="confirm" type="button" id="confBtn" disabled>Open my vault</button><button class="btn ghost" data-a="cancel" type="button">Cancel</button></div>`
+  :`<div class="cta" style="margin-top:12px"><button class="btn ghost" data-a="back" type="button">Back to wallets</button></div>`}`;
+}
+function importView(){
+  return `<div class="vhead"><h3>Bring your 12 words</h3><span class="vmeta">Stays in this browser</span></div>
+  <p class="note" style="margin:0 0 14px">Paste the 12 (or 24) words of a key made here or in Phantom. Use a key you only use for trading, never your main wallet's words.</p>
+  <textarea id="impTxt" spellcheck="false" autocomplete="off" placeholder="word word word …"></textarea>
+  <p class="err" id="impErr"></p>
+  <div class="cta"><button class="btn key" data-a="doimport" type="button">Open vault</button><button class="btn ghost" data-a="cancel" type="button">Cancel</button></div>`;
+}
+function listView(){
+  const n = V.n;
+  let next = -1;
+  for (let i=0;i<n;i++){ const f=info[i]; if (f && f.txs===0 && next<0) next=i; }
+  const rows = [];
+  for (let i=0;i<n;i++){
+    const w = wallet(i), f = info[i];
+    const st = !f ? `<span>Reading…</span>` : f.err ? `<span>Couldn't read</span>` :
+      `<span>${fmtSol(f.bal)} SOL</span>` + (f.txs===0 ? `<span class="ok">Fresh · no history</span>` : `<span>Used · ${f.txs>=20?"20+":f.txs} tx</span>`) + (i===next?`<span class="tag">Use this for your next buy</span>`:"");
+    rows.push(`<div class="w${i===next?" next":""}">
+      <span class="n">#${i+1}</span>
+      <div><div class="a">${esc(w.address)}</div><div class="s">${st}</div></div>
+      <div class="act">
+        <button class="btn ghost xs" data-a="copy" data-i="${i}" type="button">Copy</button>
+        <button class="btn ghost xs" data-a="trail" data-i="${i}" type="button">Trail</button>
+        <button class="btn ghost xs" data-a="pk" data-i="${i}" type="button">${showPk===i?"Hide key":"Private key"}</button>
+      </div>
+      ${showPk===i?`<div class="pk">Private key for wallet #${i+1}. Paste it only into the app you trade with, like Axiom's "Import wallet". Anyone with it controls this wallet.<code>${esc(w.secret)}</code><button class="btn ghost xs" data-a="copypk" data-i="${i}" type="button">Copy private key</button></div>`:""}
+    </div>`);
+  }
+  return `<div class="vhead"><h3>Your vault</h3><span class="vmeta">${n} wallet${n>1?"s":""} from one key · saved in this browser</span></div>
+  <div class="wl">${rows.join("")}</div>
+  <div class="vfoot">
+    <div class="l"><button class="btn key sm" data-a="add" type="button">New wallet #${n+1}</button><button class="btn ghost sm" data-a="refresh" type="button">Refresh</button></div>
+    <div class="r"><button class="btn ghost sm" data-a="showwords" type="button">Show 12 words</button><button class="btn ${armedRemove?"danger":"ghost"} sm" data-a="remove" type="button">${armedRemove?"Click again to remove":"Remove from browser"}</button></div>
+  </div>`;
+}
+function renderVault(){
+  const el = $("#vaultApp");
+  if (pending) el.innerHTML = wordsView(pending, true);
+  else if (view==="import") el.innerHTML = importView();
+  else if (!V) el.innerHTML = vaultIntro();
+  else if (view==="words") el.innerHTML = wordsView(V.m, false);
+  else el.innerHTML = listView();
+  const cb = $("#wrote"); if (cb) cb.onchange = () => { $("#confBtn").disabled = !cb.checked; };
+}
+async function loadInfo(from){
+  if (!V) return;
+  const idx = []; for (let i=from||0;i<V.n;i++) idx.push(i);
+  const addrs = idx.map(i=>wallet(i).address);
+  try{
+    const calls = [];
+    for (const a of addrs){ calls.push(["getBalance",[a]]); calls.push(["getSignaturesForAddress",[a,{limit:20}]]); }
+    const res = await rpcBatch(calls);
+    idx.forEach((i,k)=>{ const b=res[k*2], s=res[k*2+1]; info[i] = (b==null||s==null) ? {err:true} : {bal:sol(b.value||0), txs:s.length}; });
+  }catch(e){
+    for (const i of idx){
+      try{ const b = await rpc("getBalance",[wallet(i).address]); const s = await rpc("getSignaturesForAddress",[wallet(i).address,{limit:20}]); info[i]={bal:sol(b.value||0),txs:s.length}; }
+      catch(_){ info[i]={err:true}; }
+    }
+  }
+  if (!pending && view==="list") renderVault();
+}
+$("#vaultApp").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, i = +b.dataset.i;
+  if (a!=="remove") armedRemove = false;
+  if (a==="create"){ pending = ULC.newMnemonic(); view="list"; }
+  else if (a==="import"){ view="import"; }
+  else if (a==="reveal"){ $("#wgrid").classList.toggle("hid"); b.textContent = $("#wgrid").classList.contains("hid") ? "Show words" : "Hide words"; return; }
+  else if (a==="copywords"){ copy(pending || V.m, "Words copied. Paste them somewhere offline."); return; }
+  else if (a==="confirm"){ V = {m:pending, n:3}; pending=null; if(!store.set(V)) toast("This browser blocks storage. Keep your words safe."); loadInfo(0); }
+  else if (a==="cancel"){ pending=null; view="list"; }
+  else if (a==="doimport"){
+    const t = $("#impTxt").value.trim().toLowerCase().split(/\s+/).join(" ");
+    if (!ULC.valid(t)){ $("#impErr").textContent = "Those words don't form a valid key. Check spelling and order."; return; }
+    V = {m:t, n:3}; for (const k in derived) delete derived[k]; for (const k in info) delete info[k];
+    view="list"; store.set(V); loadInfo(0);
+  }
+  else if (a==="back"){ view="list"; }
+  else if (a==="showwords"){ view="words"; }
+  else if (a==="add"){ V.n++; store.set(V); loadInfo(V.n-1); }
+  else if (a==="refresh"){ for (const k in info) delete info[k]; loadInfo(0); }
+  else if (a==="copy"){ copy(wallet(i).address, "Address of #"+(i+1)+" copied"); return; }
+  else if (a==="copypk"){ copy(wallet(i).secret, "Private key of #"+(i+1)+" copied"); return; }
+  else if (a==="pk"){ showPk = showPk===i ? -1 : i; }
+  else if (a==="trail"){ $("#taddr").value = wallet(i).address; location.hash = "trail"; runTrail(wallet(i).address); return; }
+  else if (a==="remove"){
+    if (!armedRemove){ armedRemove = true; renderVault(); setTimeout(()=>{ if(armedRemove){ armedRemove=false; renderVault(); } }, 4000); return; }
+    armedRemove=false; store.clear(); V=null; showPk=-1; for (const k in derived) delete derived[k]; for (const k in info) delete info[k]; toast("Key removed from this browser");
+  }
+  renderVault();
+});
+renderVault(); if (V) loadInfo(0);
+
+/* ============ TRAIL CHECK ============ */
+let LABELS = {};
+fetch("/labels.json").then(r=>r.json()).then(j=>{ LABELS = j.labels||{}; }).catch(()=>{});
+const PLAIN = new Set(["11111111111111111111111111111111","ComputeBudget111111111111111111111111111111","MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr","Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"]);
+const DUST = 1000000; // 0.001 SOL: smaller incoming sends are ignored (spam / address poisoning)
+let lastResult = null, running = false;
+
+function setStat(t, busy){ const el=$("#tstat"); el.textContent=t; el.classList.toggle("busy",!!busy); }
+
+async function runTrail(addr){
+  addr = (addr||"").trim();
+  if (!ULC.isAddress(addr)){ setStat("That doesn't look like a Solana wallet address."); return; }
+  if (running) return; running = true; $("#tgo").disabled = true;
+  try{
+    setStat("Reading transaction history…", true);
+    let sigs = [], before, capped = false;
+    for (let p=0;p<3;p++){
+      const page = await rpc("getSignaturesForAddress",[addr, before?{limit:1000,before}:{limit:1000}]);
+      sigs = sigs.concat(page);
+      if (page.length < 1000) break;
+      before = page[page.length-1].signature;
+      if (p===2) capped = true;
+    }
+    const ok = sigs.filter(s=>!s.err);
+    const pick = new Map();
+    ok.slice(0,40).forEach(s=>pick.set(s.signature,s));
+    ok.slice(-12).forEach(s=>pick.set(s.signature,s));
+    const list = [...pick.values()];
+    setStat(`Reading ${list.length} transactions…`, true);
+    const txs = [];
+    for (let k=0;k<list.length;k+=10){
+      const chunk = list.slice(k,k+10);
+      let res;
+      try{ res = await rpcBatch(chunk.map(s=>["getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0,commitment:"confirmed"}]])); }
+      catch(e){ res = []; for (const s of chunk){ try{ res.push(await rpc("getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0}])); }catch(_){ res.push(null); } } }
+      res.forEach((t,j)=>{ if(t) txs.push({t, s:chunk[j]}); });
+      setStat(`Reading transactions… ${Math.min(k+10,list.length)}/${list.length}`, true);
+    }
+    lastResult = analyse(addr, txs, sigs.length, capped);
+    render(lastResult);
+    setStat(`Checked ${txs.length} transactions (newest and oldest) out of ${capped?"3,000+":sigs.length.toLocaleString("en-US")}.`);
+    try{ history.replaceState(null,"","?w="+addr+"#trail"); }catch(e){}
+  }catch(e){
+    setStat("Couldn't read Solana data right now. Try again in a moment.");
+  }finally{ running=false; $("#tgo").disabled=false; }
+}
+
+function analyse(addr, txs, total, capped){
+  const peers = new Map(); let ignoredFees = 0, ignoredDust = 0, firstIn = null;
+  for (const {t, s} of txs){
+    const msg = t.transaction && t.transaction.message; if (!msg) continue;
+    const top = msg.instructions || [];
+    const plain = top.every(ix => PLAIN.has(ix.programId));
+    const all = top.slice();
+    for (const g of (t.meta && t.meta.innerInstructions) || []) for (const ix of g.instructions) all.push(ix);
+    const ts = t.blockTime || s.blockTime || 0;
+    for (const ix of all){
+      if (ix.program!=="system" || !ix.parsed) continue;
+      const ty = ix.parsed.type; if (ty!=="transfer" && ty!=="transferWithSeed") continue;
+      const inf = ix.parsed.info || {}; const from = inf.source, to = inf.destination, lam = +inf.lamports||0;
+      if (!from || !to || from===to) continue;
+      if (from!==addr && to!==addr) continue;
+      const other = from===addr ? to : from, dir = from===addr ? "out" : "in";
+      const lab = LABELS[other];
+      let kind = lab ? lab.k : (plain ? "wallet" : "trade");
+      if (kind==="fee" || kind==="tip" || kind==="trade"){ ignoredFees++; continue; }
+      if (dir==="in" && lam < DUST && kind==="wallet"){ ignoredDust++; continue; }
+      if (dir==="in" && (!firstIn || ts < firstIn.ts)) firstIn = {from:other, ts, lam, kind, name: lab?lab.n:""};
+      let p = peers.get(other);
+      if (!p){ p = {addr:other, kind, name: lab?lab.n:"", in:0, out:0, n:0, first:ts, last:ts}; peers.set(other,p); }
+      p[dir] += lam; p.n++; if (ts && ts<p.first) p.first=ts; if (ts>p.last) p.last=ts;
+    }
+  }
+  const arr = [...peers.values()].sort((a,b)=>(b.kind==="wallet")-(a.kind==="wallet") || (b.in+b.out)-(a.in+a.out));
+  const wallets = arr.filter(p=>p.kind==="wallet"), exch = arr.filter(p=>p.kind==="exchange");
+  let score = Math.min(60, wallets.length*18) + Math.min(20, wallets.filter(p=>p.in&&p.out).length*10) + Math.min(12, exch.length*4);
+  if (firstIn && firstIn.kind==="wallet") score += 20;
+  score = Math.min(100, score);
+  const verdict = score>=50 ? "linked" : score>=16 ? "loose" : "clean";
+  return {addr, arr, wallets, exch, score, verdict, firstIn, ignoredFees, ignoredDust, total, capped, checked: txs.length};
+}
+
+const VTXT = {linked:["Linked.","Trackers can tie this wallet to other wallets through direct SOL transfers."],
+              loose:["Loose ends.","A few links, mostly light or through exchanges. Worth cleaning up."],
+              clean:["Unlinked.","No direct SOL transfers to other wallets in what we checked. A stranger."]};
+
+function render(r){
+  $("#tres").classList.add("on"); $("#tgets").classList.add("off");
+  const [vw, vd] = VTXT[r.verdict];
+  const ff = r.firstIn ? (r.firstIn.name ? esc(r.firstIn.name) : `<span class="mono">${short(r.firstIn.from)}</span>`) : "Not found";
+  $("#verdict").innerHTML = `<p class="label ${r.verdict==="clean"?"grey":""}" style="margin:0"><i></i>Trail check · <span class="mono">${short(r.addr)}</span></p>
+    <p class="v ${r.verdict}">${vw}</p><p class="note" style="margin:0">${vd}</p>
+    <div class="meter"><i style="width:${Math.max(3,r.score)}%"></i></div>
+    <p class="note" style="margin:0">Linked score <b>${r.score}</b> / 100</p>
+    <div class="kv">
+      <div><span>Linked wallets</span><b>${r.wallets.length}</b></div>
+      <div><span>Exchanges</span><b>${r.exch.length ? esc([...new Set(r.exch.map(e=>e.name))].join(", ")) : "None"}</b></div>
+      <div><span>${r.capped?"Oldest funder found":"First funded by"}</span><b>${ff}</b></div>
+      <div><span>Fees and tips left out</span><b>${r.ignoredFees}</b></div>
+    </div>
+    <div class="share"><button class="btn key sm" type="button" id="cardBtn">Download card</button><a class="btn ghost sm" id="postBtn" target="_blank" rel="noopener" href="#">Post on X</a><button class="btn ghost sm" type="button" id="linkBtn">Copy link</button></div>`;
+  const url = CONFIG.site + "/?w=" + r.addr + "#trail";
+  const txt = r.verdict==="clean" ? `Ran a trail check on my wallet. Unlinked. Trackers only see a stranger.` : `Ran a trail check on my wallet: ${vw.replace(".","")} ${r.wallets.length} wallet${r.wallets.length===1?"":"s"} a tracker can tie to it. Time for fresh wallets.`;
+  $("#postBtn").href = "https://x.com/intent/tweet?text="+encodeURIComponent(txt)+"&url="+encodeURIComponent(url);
+  $("#linkBtn").onclick = () => copy(url, "Link copied");
+  $("#cardBtn").onclick = () => card(r);
+  $("#tcount").textContent = r.arr.length ? `${r.arr.length} counterpart${r.arr.length===1?"y":"ies"}` : "";
+  if (!r.arr.length){
+    $("#ttable").innerHTML = `<tbody><tr><td style="color:var(--ink-3)">No SOL transfers to or from other wallets in the transactions we checked.</td></tr></tbody>`;
+  } else {
+    $("#ttable").innerHTML = `<thead><tr><th>Wallet</th><th>Type</th><th class="num">Sent to it</th><th class="num">Got from it</th><th class="num hide-s">Transfers</th><th class="hide-s">Last</th><th></th></tr></thead><tbody>` +
+      r.arr.slice(0,40).map(p=>`<tr>
+        <td><span class="addr" title="${esc(p.addr)}">${p.name?esc(p.name)+" · ":""}${short(p.addr)}</span></td>
+        <td><span class="kind ${p.kind}"><i></i>${p.kind==="wallet"?"Wallet":"Exchange"}</span></td>
+        <td class="num">${p.out?fmtSol(sol(p.out)):"–"}</td><td class="num">${p.in?fmtSol(sol(p.in)):"–"}</td>
+        <td class="num hide-s">${p.n}</td><td class="hide-s" style="white-space:nowrap;color:var(--ink-3)">${ago(p.last)}</td>
+        <td style="text-align:right"><button class="linkbtn" type="button" data-follow="${esc(p.addr)}">Follow</button></td></tr>`).join("") + `</tbody>`;
+  }
+  $("#tnote").innerHTML = `Plain SOL transfers only. Terminal fees, Jito tips and transfers inside swaps are left out${r.ignoredDust?`, and ${r.ignoredDust} dust send${r.ignoredDust===1?"":"s"} under 0.001 SOL were ignored`:""}. An estimate from public data.`;
+  graph(r);
+}
+$("#ttable").addEventListener("click", e => { const b=e.target.closest("[data-follow]"); if(b){ $("#taddr").value=b.dataset.follow; runTrail(b.dataset.follow); $("#trail").scrollIntoView({behavior:"smooth"}); } });
+
+function layout(r, W, H){
+  const cx=W/2, cy=H/2, R=Math.min(W,H)*0.36;
+  const nodes = r.arr.slice(0, W<520?8:12);
+  return {cx,cy,R,nodes:nodes.map((p,i)=>{ const a = -Math.PI/2 + i*(2*Math.PI/Math.max(nodes.length,1)); return {...p, x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R*0.86}; })};
+}
+function graph(r){
+  const s = $("#gsvg"), box = $("#graph");
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight; if (!W||!H) return;
+    const {cx,cy,nodes} = layout(r,W,H);
+    const max = Math.max(1,...nodes.map(p=>p.in+p.out));
+    let h = "";
+    for (const p of nodes){
+      const w = 1 + 3*Math.sqrt((p.in+p.out)/max), c = p.kind==="wallet" ? "#ff6b4a" : "#f2c46b";
+      h += `<line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${c}" stroke-opacity=".75" stroke-width="${w.toFixed(2)}" ${p.kind==="wallet"?"":'stroke-dasharray="4 5"'}/>`;
+    }
+    for (const p of nodes){
+      const c = p.kind==="wallet" ? "#ff6b4a" : "#f2c46b", left = p.x < cx-4;
+      const lab = p.name ? esc(p.name) : short(p.addr);
+      h += `<g style="cursor:pointer" data-follow="${esc(p.addr)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="#0b0b0c" stroke="${c}" stroke-width="2"/>
+        <text x="${(p.x+(left?-13:13)).toFixed(1)}" y="${(p.y+4).toFixed(1)}" font-size="12.5" fill="#f2f0eb" text-anchor="${left?"end":"start"}">${lab}</text></g>`;
+    }
+    const cc = r.verdict==="clean" ? "#9fd9b3" : r.verdict==="loose" ? "#f2c46b" : "#ff6b4a";
+    h += `<circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="${cc}" stroke-opacity=".25"/><circle cx="${cx}" cy="${cy}" r="12" fill="${cc}"/>
+      <text x="${cx}" y="${cy+50}" font-size="13" fill="#a8a69f" text-anchor="middle" font-family="Fragment Mono,monospace">${short(r.addr)}</text>`;
+    if (!nodes.length) h += `<text x="${cx}" y="${cy-48}" font-size="14" fill="#a8a69f" text-anchor="middle">No links found</text>`;
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.innerHTML = h;
+  };
+  draw(); if (!graph.ro){ graph.ro = new ResizeObserver(()=>{ if(lastResult) graph.redraw(); }); graph.ro.observe(box); }
+  graph.redraw = draw;
+}
+$("#gsvg").addEventListener("click", e => { const g=e.target.closest("[data-follow]"); if(g){ $("#taddr").value=g.dataset.follow; runTrail(g.dataset.follow); } });
+
+async function card(r){
+  try{ await document.fonts.ready; }catch(e){}
+  const c = document.createElement("canvas"); c.width=1200; c.height=630; const x=c.getContext("2d");
+  x.fillStyle="#0b0b0c"; x.fillRect(0,0,1200,630);
+  const cc = r.verdict==="clean" ? "#9fd9b3" : r.verdict==="loose" ? "#f2c46b" : "#ff6b4a";
+  // graph on the right
+  const cx=900, cy=300, R=180, nodes=r.arr.slice(0,10);
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,R+60); g.addColorStop(0,"rgba(255,107,74,.10)"); g.addColorStop(1,"rgba(255,107,74,0)"); x.fillStyle=g; x.fillRect(cx-R-60,cy-R-60,(R+60)*2,(R+60)*2);
+  nodes.forEach((p,i)=>{ const a=-Math.PI/2+i*2*Math.PI/Math.max(nodes.length,1); p._x=cx+Math.cos(a)*R; p._y=cy+Math.sin(a)*R*.9;
+    x.strokeStyle=p.kind==="wallet"?"rgba(255,107,74,.8)":"rgba(242,196,107,.7)"; x.lineWidth=2; x.setLineDash(p.kind==="wallet"?[]:[6,7]); x.beginPath(); x.moveTo(cx,cy); x.lineTo(p._x,p._y); x.stroke(); });
+  x.setLineDash([]);
+  nodes.forEach(p=>{ x.beginPath(); x.arc(p._x,p._y,9,0,7); x.fillStyle="#0b0b0c"; x.fill(); x.strokeStyle=p.kind==="wallet"?"#ff6b4a":"#f2c46b"; x.lineWidth=2.5; x.stroke(); });
+  x.beginPath(); x.arc(cx,cy,16,0,7); x.fillStyle=cc; x.fill();
+  x.beginPath(); x.arc(cx,cy,38,0,7); x.strokeStyle=cc; x.globalAlpha=.3; x.lineWidth=1.5; x.stroke(); x.globalAlpha=1;
+  if(!nodes.length){ x.fillStyle="#6b6a65"; x.font='500 20px "Funnel Sans"'; x.textAlign="center"; x.fillText("no links found",cx,cy+70); x.textAlign="left"; }
+  // text
+  x.fillStyle="#f2f0eb"; x.font='600 24px "Funnel Display"'; x.fillText("UNLINKED",72,92);
+  x.fillStyle="#6b6a65"; x.font='400 22px "Funnel Sans"'; x.fillText("Trail check", 72+x.measureText("UNLINKED").width+80, 92);
+  x.fillStyle="#a8a69f"; x.font='24px "Fragment Mono"'; x.fillText(short(r.addr),72,200);
+  x.fillStyle=cc; x.font='500 104px "Funnel Display"'; x.fillText(VTXT[r.verdict][0],66,310);
+  x.fillStyle="#f2f0eb"; x.font='500 30px "Funnel Sans"';
+  x.fillText(`${r.wallets.length} linked wallet${r.wallets.length===1?"":"s"}`,72,390);
+  x.fillStyle="#a8a69f"; x.font='400 26px "Funnel Sans"';
+  x.fillText(`Linked score ${r.score} / 100`,72,432);
+  x.fillText(r.firstIn ? `First funded by ${r.firstIn.name || short(r.firstIn.from)}` : "No funder found",72,472);
+  x.fillStyle="#232327"; x.fillRect(72,540,1056,1);
+  x.fillStyle="#6b6a65"; x.font='400 22px "Funnel Sans"'; x.fillText("Trackers only see strangers.",72,584);
+  x.textAlign="right"; x.fillStyle="#ff6b4a"; x.fillText(CONFIG.site.replace(/^https?:\/\//,""),1128,584); x.textAlign="left";
+  c.toBlob(b=>{ const u=URL.createObjectURL(b); const a=document.createElement("a"); a.href=u; a.download="unlinked-trail-"+r.addr.slice(0,6)+".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Card saved"); },"image/png");
+}
+
+$("#tform").addEventListener("submit", e => { e.preventDefault(); runTrail($("#taddr").value); });
+(function deep(){ const w = new URLSearchParams(location.search).get("w"); if (w && ULC.isAddress(w)){ $("#taddr").value = w; setTimeout(()=>{ $("#trail").scrollIntoView(); runTrail(w); }, 300); } })();
+lamp(); setInterval(lamp, 60000);
+
+/* ============ HERO FIELD ============ */
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function b58(bytes){let d=[0];for(const b of bytes){let c=b;for(let j=0;j<d.length;j++){c+=d[j]<<8;d[j]=c%58;c=(c/58)|0}while(c){d.push(c%58);c=(c/58)|0}}let s='';for(const b of bytes){if(b)break;s+='1'}for(let i=d.length-1;i>=0;i--)s+=B58[d[i]];return s}
+const addr = () => b58(crypto.getRandomValues(new Uint8Array(32)));
+const cv=$("#field"); const ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,dpr=1,nodes=[],main=null;
+const lens={x:0,y:0,tx:0,ty:0,r:150,hover:false};
+function seed(){
+  const mobile=W<640;
+  const k=document.querySelector('.kicker');const maxY=mobile&&k?(k.getBoundingClientRect().top-cv.getBoundingClientRect().top-40):H;
+  main={x:mobile?W*.5:W*.71,y:mobile?Math.min(H*.27,maxY*.55):H*.47};
+  const n=mobile?11:24;nodes=[];let tries=0;
+  while(nodes.length<n&&tries<4000){tries++;
+    const x=mobile?W*(.06+Math.random()*.88):W*(.40+Math.random()*.55);
+    const y=mobile?(96+Math.random()*(maxY-96)):H*(.1+Math.random()*.78);
+    if(Math.hypot(x-main.x,y-main.y)<(mobile?72:90))continue;
+    if(!mobile&&x>W*.78&&y<200)continue;
+    if(nodes.some(o=>Math.hypot(o.x-x,o.y-y)<(mobile?58:70)))continue;
+    nodes.push({x,y,a:addr(),ph:Math.random()*6.28,sp:.15+Math.random()*.25,lab:false});
+  }
+  nodes.forEach((o,i)=>{o.i=i+1});
+  [...nodes].sort((p,q)=>Math.hypot(q.x-main.x,q.y-main.y)-Math.hypot(p.x-main.x,p.y-main.y)).slice(0,mobile?3:7).forEach(o=>o.lab=true);
+  lens.r=mobile?110:Math.min(170,Math.max(130,W*.11));
+  lens.x=lens.tx=main.x;lens.y=lens.ty=main.y;
+}
+function size(){ dpr=Math.min(2,window.devicePixelRatio||1); const r=cv.getBoundingClientRect(); W=r.width;H=r.height; cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); seed(); }
+const fieldRO=new ResizeObserver(size); fieldRO.observe(cv);
+const hero=cv.parentElement;
+hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();lens.tx=e.clientX-r.left;lens.ty=e.clientY-r.top;lens.hover=true});
+hero.addEventListener('pointerleave',()=>{lens.hover=false});
+const pos=(o,t)=>reduce?[o.x,o.y]:[o.x+Math.sin(t*o.sp+o.ph)*6,o.y+Math.cos(t*o.sp*.8+o.ph)*5];
+function drawStrangers(t){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(lens.x,lens.y,lens.r,0,7,true);ctx.clip('evenodd');
+  for(const o of nodes){const [x,y]=pos(o,t);
+    ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.strokeStyle='rgba(242,240,235,.07)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fillStyle='rgba(168,166,159,.55)';ctx.fill();}
+  ctx.restore();
+  for(const o of nodes){const [x,y]=pos(o,t);
+    if(!o.lab||Math.hypot(x-lens.x,y-lens.y)<lens.r)continue;
+    const L=x>W-150;ctx.textAlign=L?'right':'left';const lx=L?x-15:x+15;
+    ctx.font='12px "Fragment Mono", ui-monospace, monospace';ctx.fillStyle='rgba(168,166,159,.62)';ctx.fillText(short(o.a),lx,y-2);
+    ctx.fillStyle='rgba(107,106,101,.8)';ctx.font='11.5px "Funnel Sans", sans-serif';ctx.fillText('unknown · no history',lx,y+13);}
+  ctx.textAlign='left';
+}
+function drawYours(t){
+  ctx.save();ctx.beginPath();ctx.arc(lens.x,lens.y,lens.r,0,7);ctx.clip();
+  const g=ctx.createRadialGradient(lens.x,lens.y,0,lens.x,lens.y,lens.r);g.addColorStop(0,'rgba(255,107,74,.10)');g.addColorStop(1,'rgba(255,107,74,.02)');
+  ctx.fillStyle=g;ctx.fillRect(lens.x-lens.r,lens.y-lens.r,lens.r*2,lens.r*2);
+  for(const o of nodes){const [x,y]=pos(o,t);ctx.beginPath();ctx.moveTo(main.x,main.y);ctx.lineTo(x,y);
+    ctx.strokeStyle='rgba(255,107,74,.75)';ctx.lineWidth=1.1;ctx.setLineDash([3,4]);ctx.lineDashOffset=reduce?0:-t*9;ctx.stroke();ctx.setLineDash([]);}
+  for(const o of nodes){const [x,y]=pos(o,t);ctx.beginPath();ctx.arc(x,y,4.2,0,7);ctx.fillStyle='#ff6b4a';ctx.fill();}
+  ctx.restore();
+  for(const o of nodes){const [x,y]=pos(o,t);
+    if(Math.hypot(x-lens.x,y-lens.y)>=lens.r)continue;
+    const L=x>W-150;ctx.textAlign=L?'right':'left';const lx=L?x-14:x+14;
+    if(W<640){ctx.fillStyle='#ffd2c6';ctx.font='500 12px "Funnel Sans", sans-serif';ctx.fillText('#'+o.i,lx,y+4);continue}
+    ctx.fillStyle='#ffd2c6';ctx.font='500 12.5px "Funnel Sans", sans-serif';ctx.fillText('Wallet #'+o.i,lx,y-2);
+    ctx.fillStyle='rgba(255,164,143,.85)';ctx.font='11px "Fragment Mono", ui-monospace, monospace';ctx.fillText("m/44'/501'/"+(o.i-1)+"'/0'",lx,y+13);}
+  ctx.textAlign='left';
+  ctx.beginPath();ctx.arc(lens.x,lens.y,lens.r,0,7);ctx.strokeStyle='rgba(255,107,74,.9)';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.beginPath();ctx.arc(lens.x,lens.y,lens.r+7,0,7);ctx.strokeStyle='rgba(255,107,74,.16)';ctx.lineWidth=1;ctx.stroke();
+  for(let k=0;k<4;k++){const a=k*Math.PI/2;ctx.beginPath();ctx.moveTo(lens.x+Math.cos(a)*(lens.r-6),lens.y+Math.sin(a)*(lens.r-6));ctx.lineTo(lens.x+Math.cos(a)*(lens.r+6),lens.y+Math.sin(a)*(lens.r+6));ctx.strokeStyle='rgba(255,107,74,.9)';ctx.lineWidth=1.3;ctx.stroke()}
+  const tag='your key';ctx.font='500 12px "Funnel Sans", sans-serif';const tw=ctx.measureText(tag).width+16;const lx=lens.x-tw/2,ly=lens.y-lens.r-12;
+  ctx.fillStyle='#ff6b4a';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx,ly-10,tw,20,10);else ctx.rect(lx,ly-10,tw,20);ctx.fill();
+  ctx.fillStyle='#1a0c08';ctx.fillText(tag,lx+8,ly+4);
+}
+function drawMain(){
+  const inside=Math.hypot(main.x-lens.x,main.y-lens.y)<lens.r-12;
+  if(inside){
+    ctx.beginPath();ctx.arc(main.x,main.y,8,0,7);ctx.fillStyle='#ff6b4a';ctx.fill();
+    ctx.beginPath();ctx.arc(main.x,main.y,14,0,7);ctx.strokeStyle='rgba(255,107,74,.5)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#ffd2c6';ctx.font='500 13px "Funnel Sans", sans-serif';ctx.fillText('You',main.x+21,main.y-3);
+    ctx.fillStyle='rgba(255,164,143,.85)';ctx.font='11.5px "Funnel Sans", sans-serif';ctx.fillText(nodes.length+' wallets, one key',main.x+21,main.y+13);
+  }else{
+    ctx.beginPath();ctx.arc(main.x,main.y,7,0,7);ctx.fillStyle='#0b0b0c';ctx.fill();ctx.strokeStyle='rgba(242,240,235,.6)';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.fillStyle='rgba(242,240,235,.82)';ctx.font='500 13px "Funnel Sans", sans-serif';ctx.fillText('Your main wallet',main.x+17,main.y-3);
+    ctx.fillStyle='rgba(107,106,101,.95)';ctx.font='11.5px "Funnel Sans", sans-serif';ctx.fillText('0 buys on record',main.x+17,main.y+13);
+  }
+}
+let heroOn=true; new IntersectionObserver(es=>{heroOn=es[0].isIntersecting}).observe(hero);
+function frame(ms){
+  requestAnimationFrame(frame);
+  if(!heroOn||!main)return;
+  const t=ms/1000;
+  if(!lens.hover){const R=lens.r*.62;lens.tx=reduce?main.x:main.x+Math.sin(t*.32)*R;lens.ty=reduce?main.y:main.y+Math.sin(t*.64)*R*.45;}
+  lens.x+=(lens.tx-lens.x)*.12;lens.y+=(lens.ty-lens.y)*.12;
+  ctx.clearRect(0,0,W,H);drawStrangers(t);drawYours(t);drawMain();
+}
+size(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
